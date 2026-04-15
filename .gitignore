@@ -1,0 +1,8 @@
+.DS_Store
+*.icloud
+.obsidian/workspace.json
+.obsidian/workspace-mobile.json
+node_modules/
+.env
+.env.local
+*.log
