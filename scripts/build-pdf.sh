@@ -54,6 +54,7 @@ echo ""
 echo "=== Step 3: 生成 PDF ==="
 
 npx --yes md-to-pdf build/MANUAL-pdf.md \
+  --basedir . \
   --stylesheet scripts/pdf-style.css \
   --pdf-options '{"format":"A4","margin":{"top":"25mm","right":"20mm","bottom":"25mm","left":"20mm"},"printBackground":true,"displayHeaderFooter":true,"headerTemplate":"<div style=\"font-size:9px;color:#888;margin-left:20mm\">obsidianallmylife · 完整系统说明书</div>","footerTemplate":"<div style=\"font-size:9px;color:#888;width:100%;text-align:center\"><span class=\"pageNumber\"></span> / <span class=\"totalPages\"></span></div>"}' \
   --document-title "obsidianallmylife · 完整系统说明书" \
@@ -69,4 +70,20 @@ if [ -f "build/MANUAL-pdf.pdf" ]; then
 else
   echo "❌ PDF 生成失败，检查错误"
   exit 1
+fi
+
+echo ""
+echo "=== Step 4: 生成 DOCX（可编辑版）==="
+if which pandoc >/dev/null 2>&1; then
+  pandoc build/MANUAL-pdf.md \
+    -f markdown+auto_identifiers+header_attributes+backtick_code_blocks+pipe_tables \
+    -t docx \
+    --resource-path=".:assets" \
+    --toc --toc-depth=2 \
+    --metadata title="obsidianallmylife · 完整系统说明书" \
+    --metadata author="obsidianallmylife" \
+    -o MANUAL.docx 2>&1 | grep -v "WARNING\|translations" || true
+  echo "✅ DOCX: $(pwd)/MANUAL.docx  ($(du -h MANUAL.docx | cut -f1))"
+else
+  echo "⚠️  pandoc 未装，跳过 DOCX 生成。装：brew install pandoc"
 fi
