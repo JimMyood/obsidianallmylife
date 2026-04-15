@@ -37,29 +37,82 @@
 
 ## 完整架构
 
-```
-┌──────────── 入口层 ──────────────────────────────┐
-│  Cubox                →  00-Inbox/Cubox/           │
-│  Obsidian Web Clipper →  Clippings/                │
-│  Telegram             →  00-Inbox/_from-telegram/  │
-│  手写 / 对话          →  00-Inbox/  (根目录)        │
-└────────────────────────┬───────────────────────────┘
-                         ▼
-                三个原料池 (Pipeline A 扫描目标)
-                         │
-         ┌───────────────┼───────────────┐
-         ▼               ▼               ▼
-    Pipeline A      Pipeline C      Pipeline D
-    Inbox 分诊      周度诊断        Skill-Harvest
-    + auto-digest   + 升级建议      (对话→可复用技能)
-         │               │               │
-         ▼               ▼               ▼
-    03-Resources/   99-System/      ~/.claude/skills/
-    _auto-digests/  AI-Reports/     (新自动化)
-                         ▼
-                Memory 长期记忆（用户建模）
-                         ▼
-                ~/.claude/.../memory/
+```mermaid
+flowchart LR
+    %% ── 入口层 ──
+    subgraph SRC["📥 多入口 · Hermes 机制③"]
+        direction TB
+        S1[Cubox]
+        S2[Web Clipper]
+        S3[Telegram]
+        S4[直接对话]
+    end
+
+    %% ── 原料池 ──
+    subgraph INB["🗂️ 原料池 (vault)"]
+        direction TB
+        I1["00-Inbox/Cubox/"]
+        I2["Clippings/"]
+        I3["_from-telegram/"]
+    end
+
+    %% ── AI 加工 ──
+    subgraph AI["🤖 AI 加工 · 三条 Pipeline"]
+        direction TB
+        PA["<b>Pipeline A</b><br/>obsidian-vault-digest<br/>消化 Inbox"]
+        PC["<b>Pipeline C</b><br/>obsidian-vault-diagnose<br/>周度诊断 (只读)"]
+        PD["<b>Pipeline D</b><br/>obsidian-skill-harvest<br/>技能收割 · Hermes①"]
+    end
+
+    %% ── AI 产出区 ──
+    subgraph OUT["🔒 AI 产出区 · 可逆痕迹"]
+        direction TB
+        O1["03-Resources/_auto-digests/<br/>[agent]-*.md<br/>produced_by: agent"]
+        O2["99-System/AI-Reports/<br/>周度报告"]
+        O3["~/.claude/skills/<br/>用户批准的新 skill"]
+    end
+
+    %% ── 用户区 ──
+    subgraph USR["👤 用户区 · AI 禁入"]
+        direction TB
+        U1["07-Knowledge/<br/>knowledge-card<br/>SECI: 内化"]
+        U2["05-Externalization/<br/>cross-domain<br/>SECI: 外化"]
+    end
+
+    %% ── Memory ──
+    MEM[("🧠 Memory 层 · Hermes 机制②<br/>~/.claude/.../memory/<br/>user · project · feedback · reference")]
+
+    %% ── 连线 ──
+    S1 --> I1
+    S2 --> I2
+    S3 --> I3
+    S4 -.-> INB
+
+    INB --> PA
+    PA -->|"防套话阀门:<br/>≥1 真实 wikilink"| O1
+
+    V[(整个 Vault<br/>只读扫描)] --> PC
+    PC --> O2
+
+    H[(对话历史<br/>jsonl)] --> PD
+    PD -.->|"用户批准后"| O3
+
+    O1 -.->|"👆 手动升级<br/>(硬约束)"| U1
+    O2 -.->|"👆 手动触发"| U2
+
+    MEM -.->|跨 session 加载| PA
+    MEM -.->|跨 session 加载| PC
+    MEM -.->|跨 session 加载| PD
+
+    %% ── 样式 ──
+    classDef aiBox fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef userBox fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef memBox fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef poolBox fill:#f5f5f5,stroke:#616161
+    class OUT,AI aiBox
+    class USR userBox
+    class MEM memBox
+    class INB,SRC poolBox
 ```
 
 **SECI 分工**：

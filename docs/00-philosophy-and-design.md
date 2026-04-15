@@ -37,6 +37,29 @@ AI 可以把一堆资料总结成结构化摘要（组合化），但它不能�
 
 **这条分界线就是整个系统的根基：**
 
+```mermaid
+flowchart TB
+    subgraph AI_ZONE["🤖 AI 的职责范围"]
+        C["<b>组合化</b><br/>显性 → 显性<br/>把别人的资料整理成你能用的摘要"]
+    end
+
+    subgraph USER_ZONE["👤 你的职责范围 (AI 不可越界)"]
+        S["<b>共同化</b><br/>默会 → 默会<br/>和他人交流、观察"]
+        E["<b>外化</b><br/>默会 → 显性<br/>把直觉写成语言"]
+        I["<b>内化</b><br/>显性 → 默会<br/>把规则用进实践"]
+    end
+
+    S -->|经验积累| E
+    E -->|产生资料| C
+    C -->|给你材料| I
+    I -->|新的身体记忆| S
+
+    classDef aiStyle fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef userStyle fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    class AI_ZONE,C aiStyle
+    class USER_ZONE,S,E,I userStyle
+```
+
 | SECI 阶段 | 承担方 | AI 权限 |
 |---|---|---|
 | 共同化 | 你（和他人交流） | 无关 |
