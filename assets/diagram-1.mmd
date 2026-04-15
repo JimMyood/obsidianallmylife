@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph AI["🤖 AI 的职责"]
+        C["<b>组合化</b><br/>显性 → 显性<br/>整理、摘要、分类"]
+    end
+    subgraph USER["👤 你的职责"]
+        S["<b>共同化</b><br/>默会 → 默会<br/>与人交流"]
+        E["<b>外化</b><br/>默会 → 显性<br/>把直觉写出来"]
+        I["<b>内化</b><br/>显性 → 默会<br/>规则用到实践"]
+    end
+    S --> E
+    E --> C
+    C --> I
+    I --> S
+
+    classDef aiStyle fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef userStyle fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    class AI,C aiStyle
+    class USER,S,E,I userStyle

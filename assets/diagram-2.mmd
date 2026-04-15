@@ -1,0 +1,39 @@
+flowchart LR
+    subgraph SRC["📥 多入口"]
+        S1[Cubox]
+        S2[Web Clipper]
+        S3[Telegram]
+    end
+    subgraph INB["🗂️ 原料池"]
+        I1["00-Inbox/Cubox/"]
+        I2["Clippings/"]
+        I3["_from-telegram/"]
+    end
+    subgraph AI["🤖 三条 Pipeline"]
+        PA["Pipeline A<br/>digest"]
+        PC["Pipeline C<br/>diagnose"]
+        PD["Pipeline D<br/>skill-harvest"]
+    end
+    subgraph OUT["🔒 AI 产出区"]
+        O1["_auto-digests/"]
+        O2["AI-Reports/"]
+    end
+    subgraph USR["👤 你的区 (AI 禁入)"]
+        U1["07-Knowledge/"]
+        U2["05-Externalization/"]
+    end
+    MEM[("🧠 Memory<br/>跨 session 记忆")]
+
+    S1-->I1
+    S2-->I2
+    S3-->I3
+    INB-->PA-->O1
+    PC-->O2
+    O1-.手动升级.->U1
+    O2-.手动触发.->U2
+    MEM-.->AI
+
+    classDef aiBox fill:#e3f2fd
+    classDef userBox fill:#fff3e0
+    class OUT,AI aiBox
+    class USR userBox

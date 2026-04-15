@@ -35,6 +35,12 @@
 
 10 秒验证：`~/.claude/skills/obsidian-vault-diagnose/SKILL.md` 存在 → skill 就位。
 
+## 完整说明书（推荐）
+
+- 📖 **[`MANUAL.md`](MANUAL.md)** — 一份线性教程，从零到系统跑起来，约 45-60 分钟。小白能读懂、老手能直接套用
+- 📄 **[`MANUAL.pdf`](MANUAL.pdf)** — 同一份说明书的图文并茂 PDF 版（20 页，2.6MB），适合打印或平板阅读
+- 🔁 **[`scripts/build-pdf.sh`](scripts/build-pdf.sh)** — PDF 自己从 MANUAL.md 生成，改完内容跑一次脚本就同步
+
 ## 完整架构
 
 ```mermaid
