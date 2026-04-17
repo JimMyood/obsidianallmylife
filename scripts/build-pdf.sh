@@ -7,6 +7,22 @@ set -e
 
 cd "$(dirname "$0")/.."
 
+# === 依赖检查 ===
+missing=""
+for dep in node npm python3; do
+  command -v "$dep" >/dev/null 2>&1 || missing="$missing $dep"
+done
+if [ -n "$missing" ]; then
+  echo "❌ 缺少依赖:$missing"
+  echo "   macOS: brew install node python3"
+  echo "   Linux: apt install nodejs npm python3"
+  exit 1
+fi
+# pandoc 仅 DOCX 需要，PDF 不依赖
+if ! command -v pandoc >/dev/null 2>&1; then
+  echo "⚠️  pandoc 未装，将跳过 DOCX 生成。装：brew install pandoc"
+fi
+
 mkdir -p assets build
 
 echo "=== Step 1: 抽出 mermaid 块并渲染 ==="

@@ -159,12 +159,12 @@ obsidianallmylife/
 └── LICENSE                    # MIT
 ```
 
-## 硬约束（系统的信任基础，不可越界）
+## 两条核心硬约束
 
-1. **可逆痕迹**：AI 产出独立 folder + 文件名 `[agent]-` 前缀 + frontmatter `produced_by: agent`
-2. **禁止跨区升级**：AI 只能写进自己的 folder；升级到用户区必须手动
-3. **防套话阀门**：任何 auto-digest 必须含 ≥1 条真实存在的 wikilink，找不到就不产出
-4. **AI 不代人思考**：AI 可以建议你写什么，不代你写"内化"和"外化"
+1. **可逆痕迹**：AI 产出的每个文件都有 `[agent]-` 前缀 + `produced_by: agent`，只能写进 `_auto-digests/` 和 `AI-Reports/` 两个隔离区。删掉这两个 folder，vault 毫发无损。
+2. **防套话阀门**：任何 auto-digest 必须含 ≥1 条真实存在的 wikilink，找不到就不产出，杜绝 AI 伪洞见。
+
+> 完整硬约束（4 条）及其设计哲学详见 [MANUAL.md 第 3.3 节](MANUAL.md#33-两条不可动摇的硬约束)。
 
 ## 许可
 
