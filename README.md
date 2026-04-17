@@ -24,7 +24,7 @@
 - 想建知识卡片却坚持不下来
 - 试过 AI，但 AI 要么不懂你的结构，要么瞎写污染 vault
 
-## 五分钟快速开始
+## 快速开始（5 步 · 约 30 分钟）
 
 1. 装 [Obsidian](https://obsidian.md) 和 [Claude Code](https://claude.com/claude-code)
 2. Clone 本仓库

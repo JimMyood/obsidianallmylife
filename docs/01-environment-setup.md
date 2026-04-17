@@ -178,10 +178,10 @@ iCloud 的默认路径含空格（`Mobile Documents`），这是没办法避免�
 
 ```bash
 # ❌ 错
-cd /Users/jim/Library/Mobile Documents/...
+cd /Users/YOUR_NAME/Library/Mobile Documents/...
 
 # ✅ 对
-cd "/Users/jim/Library/Mobile Documents/..."
+cd "/Users/YOUR_NAME/Library/Mobile Documents/..."
 ```
 
 ### 坑 2：iCloud 同步占位符

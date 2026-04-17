@@ -73,9 +73,11 @@ tags: [auto-digest, resource]
 在 Step 3 写入之前，**必须** grep vault 找出至少 1 条相关的已有笔记路径：
 
 ```bash
-# 用原文关键词搜 02-Areas / 07-Knowledge / 03-Resources
-rg -l "关键词1|关键词2" 02-Areas 07-Knowledge 03-Resources --type md
+# 用原文关键词搜 02-Areas / 07-Knowledge（不搜 03-Resources，防止 digest 自引）
+rg -l "关键词1|关键词2" 02-Areas 07-Knowledge --type md
 ```
+
+> ⚠️ **禁止搜 `03-Resources`**：digest 本身写入 `03-Resources/_auto-digests/`，若允许搜 03 会导致 AI 用已有 digest 关联新 digest，形成假相关。
 
 - 找到 ≥1 条真实文件 → 在"可能的外化方向"字段写成真实 wikilink
 - 找不到任何相关笔记 → **降级为📌纯收藏，不产出 digest**
@@ -86,6 +88,7 @@ rg -l "关键词1|关键词2" 02-Areas 07-Knowledge 03-Resources --type md
 
 按上表差异化策略：
 - Cubox / Telegram：append frontmatter 然后 `mv` 到 `00-Inbox/_processed/`
+  - **移动前安全检查**：若 `00-Inbox/_processed/{文件名}` 已存在，附加 `-{YYYYMMDD-HHMMSS}` 时间戳后缀再移动，**绝不覆盖**
 - Clippings：只 append frontmatter，不移动
 
 ### Step 6 — 终端报告

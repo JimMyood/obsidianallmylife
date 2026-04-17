@@ -2,6 +2,7 @@
 type: ai-weekly-report
 week: <% tp.date.now("YYYY-[W]ww") %>
 date: <% tp.date.now("YYYY-MM-DD") %>
+area: system-diagnosis
 produced_by: agent
 tags:
   - ai-report
