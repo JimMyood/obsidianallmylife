@@ -60,9 +60,7 @@
 
 这套系统让 AI **只做组合化**（把别人的资料重组成你能用的摘要），**不做外化和内化**（那两件事是你自己的）。所以你永远握着方向盘。
 
-### 3.2 SECI 模型：AI 边界的哲学根据
-
-野中郁次郎的知识转化四阶段：
+### 3.2 SECI 模型（一张图看懂）
 
 ```mermaid
 flowchart TB
@@ -86,6 +84,8 @@ flowchart TB
 ```
 
 **一句话**：AI 帮你消化别人的东西，你负责把默会写成显性、把规则用进实践。
+
+> 📖 完整哲学解读（Polanyi、Hermes 四机制映射、谁适合/不适合）→ [docs/00-philosophy-and-design.md](docs/00-philosophy-and-design.md)
 
 ### 3.3 两条不可动摇的硬约束
 
@@ -166,234 +166,120 @@ flowchart LR
 
 ---
 
-### 4.2 Step 1：装 Obsidian（5 分钟）
+### 4.2 Step 1：装 Obsidian + Claude Code（10 分钟）
 
-1. 打开 https://obsidian.md/download
-2. 下载你系统对应的版本，装上
-3. **首次启动**：
-   - 选 "Create new vault"
-   - 命名为你喜欢的名字（英文，如 `MyVault`，**别用中文**——会让后续 shell 命令麻烦）
-   - 存储位置：
-     - **Mac**：选 iCloud Drive 下的 `iCloud Drive/Obsidian/` 里（或者任何 iCloud 目录），可多设备同步
-     - **Windows**：建议 `~/Documents/Obsidian/` 或 OneDrive
-     - **Linux**：`~/Obsidian/`
+1. 装 Obsidian：https://obsidian.md/download → 创建 vault（英文名如 `MyVault`）
+2. 装 Claude Code：https://claude.com/claude-code → `claude --version` 验证
 
-**记住 vault 的绝对路径**。下面我们会反复用到，用环境变量 `$VAULT` 记起来：
-
+**设环境变量**（后面所有步骤都用）：
 ```bash
-# Mac + iCloud 示例
+# Mac + iCloud（按你实际路径改）
 export VAULT="$HOME/Library/Mobile Documents/iCloud~md~obsidian/Documents/MyVault"
-
-# 本地示例
-# export VAULT="$HOME/Obsidian/MyVault"
-
-# 验证
-ls "$VAULT"
+ls "$VAULT"   # 验证
 ```
 
-> ⚠️ iCloud 路径含空格，以后所有命令必须用双引号 `"$VAULT"`，不要光写 `$VAULT`。
+> ⚠️ iCloud 路径含空格，所有命令必须用 `"$VAULT"` 双引号。
+> 📖 装插件细节、Windows/Linux 路径差异 → [docs/01-environment-setup.md](docs/01-environment-setup.md)
 
 ---
 
-### 4.3 Step 2：装 Claude Code（5 分钟）
+### 4.3 Step 2：装 Obsidian 插件（10 分钟）
 
-1. 打开 https://claude.com/claude-code
-2. 按页面说明装 CLI（通常是 `npm install -g @anthropic-ai/claude-code` 或类似）
-3. 装完验证：
+打开 Obsidian → **Settings → Community plugins → Browse**：
+
+- [ ] **Templater**（SilentVoid）→ 装 → Template folder: `50-Templates` → 勾 **Trigger on new file creation**
+- [ ] **Dataview**（Michael Brenan）→ 装 → 勾 **Enable JavaScript Queries**
+- [ ] **Web Clipper**（官方）→ https://obsidian.md/clipper → 浏览器扩展 → 保存路径: `Clippings/`
+
+---
+
+### 4.4 Step 3：建 vault 分区（5 分钟）
 
 ```bash
-claude --version
-```
-
-应该看到版本号。第一次运行 `claude` 会要求登录 Anthropic 账号。
-
-> 💡 **理解 Claude Code 的"项目"概念**：你在哪个目录运行 `claude`，它就把记忆和历史存到 `~/.claude/projects/<hash>/` 下（目录路径被哈希化）。后面 Memory 步骤会用到这个事实。
-
----
-
-### 4.4 Step 3：装 Obsidian 插件（10 分钟）
-
-打开 Obsidian，**Settings → Community plugins → Turn on community plugins**，然后点 **Browse**：
-
-- [ ] 搜 **Templater**（作者 SilentVoid），装，开启
-- [ ] 搜 **Dataview**（作者 Michael Brenan），装，开启
-
-配置 Templater：
-- Settings → Templater
-- **Template folder location**：先填 `50-Templates`（等会儿我们建这个目录）
-- 勾选 **Trigger Templater on new file creation** ← 关键！
-
-配置 Dataview：
-- Settings → Dataview
-- 勾选 **Enable JavaScript Queries**
-
-**装 Obsidian 官方 Web Clipper**（网页剪藏）：
-
-1. 打开 https://obsidian.md/clipper
-2. 装对应浏览器扩展（Chrome / Firefox / Safari）
-3. 在扩展设置里：
-   - Vault：选你的 MyVault
-   - 保存路径：`Clippings/`
-   - 保留 frontmatter 字段 `source`、`author`、`published`
-
----
-
-### 4.5 Step 4：建 vault 分区（5 分钟）
-
-在终端跑这一段（一次性建好 14 个目录）：
-
-```bash
-# 确认 $VAULT 已设置
 echo "Building in: $VAULT"
-
 mkdir -p "$VAULT"/{00-Inbox/{Cubox,_from-telegram,_processed},01-Projects,02-Areas,03-Resources/_auto-digests,04-Archive,05-Externalization,06-Research,07-Knowledge,08-Plans,50-Templates,90-Daily,99-System/{AI-Reports,Bases,Docs},Attachments,Clippings}
-
-# 验证
-ls "$VAULT" | head -20
+ls "$VAULT" | head -20   # 应看到 14 个目录
 ```
 
-应该看到 14 个分区目录。
+**关键三区**（只记这三个就行，其余看表）：
 
-**语义速查**（只记这张表就够了）：
-
-| 分区 | 谁写 | 写什么 |
+| 分区 | 谁写 | 重要性 |
 |---|---|---|
-| `00-Inbox/` | 插件 + 你 | 未消化原料 |
-| `01-Projects/` | 你 | 进行中的项目 |
-| `02-Areas/` | 你 | 长期领域 |
-| `03-Resources/` | 你 | 参考资料 |
-| `03-Resources/_auto-digests/` | **AI** | auto-digest 产出 |
-| `04-Archive/` | 你 | 归档 |
-| `05-Externalization/` | **你（AI 禁入）** | 外化笔记 |
-| `06-Research/` | 你 | 研究主题 |
-| `07-Knowledge/` | **你（AI 禁入）** | 知识卡片 |
-| `50-Templates/` | 你 | 模板 |
-| `90-Daily/` | 你 | 每日笔记 |
-| `99-System/AI-Reports/` | **AI** | 周度报告 |
-| `Clippings/` | 插件 | Web Clipper 产物 |
+| `03-Resources/_auto-digests/` | **AI** | AI 唯一产出区 ① |
+| `99-System/AI-Reports/` | **AI** | AI 唯一产出区 ② |
+| `05-Externalization/` + `07-Knowledge/` | **你（AI 禁入）** | 你的思考区 |
+
+> 📖 完整 14 区语义契约 + 改造旧 vault 指南 → [docs/02-vault-structure.md](docs/02-vault-structure.md)
 
 ---
 
-### 4.6 Step 5：Clone obsidianallmylife 仓库（2 分钟）
+### 4.5 Step 4：Clone 仓库 + 拷贝模板 + 装 Skill（10 分钟）
 
 ```bash
-cd ~
-mkdir -p Projects && cd Projects
+# Clone
+cd ~ && mkdir -p Projects && cd Projects
 git clone https://github.com/YOUR_GITHUB_USER/obsidianallmylife.git
 cd obsidianallmylife
-ls
-```
 
-> 如果还没 push 到 GitHub，直接用本手册所在的仓库路径即可。
-
-你应该看到：
-```
-README.md  LICENSE  docs/  skills/  templates/  memory-templates/  MANUAL.md
-```
-
----
-
-### 4.7 Step 6：拷贝模板到 vault（2 分钟）
-
-```bash
+# 拷 4 个模板到 vault
 cp templates/*.md "$VAULT/50-Templates/"
 
-# 验证
-ls "$VAULT/50-Templates/"
-```
-
-应该看到四个文件：
-- `tpl-auto-digest.md`（AI 用）
-- `tpl-knowledge-card.md`（你用）
-- `tpl-cross-domain.md`（你用）
-- `tpl-ai-weekly-report.md`（AI 用）
-
-> 💡 **定制点**：现在打开 `$VAULT/50-Templates/tpl-auto-digest.md`，frontmatter 里 `area` 字段注释写着"从你的 Area 清单里选一个"。改成你自己的领域列表，比如：
-> ```yaml
-> area: <!-- 编程 / 摄影 / 写作 / 健身 / 投资 / ... -->
-> ```
-
----
-
-### 4.8 Step 7：装 skill + 替换路径（5 分钟）
-
-```bash
-# 确认目录
+# 装 3 个 skill + 替换路径占位符
 mkdir -p ~/.claude/skills
-
-# 拷贝 3 个 skill
-cp -R skills/obsidian-vault-diagnose ~/.claude/skills/
-cp -R skills/obsidian-vault-digest ~/.claude/skills/
-cp -R skills/obsidian-skill-harvest ~/.claude/skills/
-
-# 一键替换 <VAULT_ROOT> 占位符为你的真实路径
 for s in obsidian-vault-diagnose obsidian-vault-digest obsidian-skill-harvest; do
+  cp -R "skills/$s" ~/.claude/skills/
   sed -i.bak "s|<VAULT_ROOT>|$VAULT|g" ~/.claude/skills/$s/SKILL.md
   rm ~/.claude/skills/$s/SKILL.md.bak
 done
 
-# 验证所有占位符都被替换
+# 验证
+ls "$VAULT/50-Templates/" | head -5      # 应有 4 个 tpl-*.md
 grep -l "<VAULT_ROOT>" ~/.claude/skills/obsidian-*/SKILL.md 2>/dev/null && echo "⚠️ 还有占位符" || echo "✅ 全部替换完成"
 ```
 
+> 💡 打开 `$VAULT/50-Templates/tpl-auto-digest.md`，把 `area` 字段改成你自己的领域。
+> 📖 模板字段详解 → [docs/03-templates.md](docs/03-templates.md)；Pipeline 调试 → [docs/04-pipelines.md](docs/04-pipelines.md)
+
 ---
 
-### 4.9 Step 8：建 Memory 文件（8 分钟）
+### 4.6 Step 5：建 Memory（8 分钟）
 
-这一步让 AI 跨 session 记住"你是谁、vault 结构、AI 边界"。
-
-**第一步：找到你项目的 memory 目录**。在哪个目录启动 Claude Code 就是哪个项目。建议选一个你日常工作目录，比如 `~/Documents/Work`。这就是本系统的"项目身份"。
+让 AI 跨 session 记住你。**关键概念**：Claude Code 以"你在哪个目录启动"决定项目身份。选一个日常工作目录作为"项目根"：
 
 ```bash
-# 以 ~/Documents/Work 为例，你可以换
-export WORKDIR="$HOME/Documents/Work"
-mkdir -p "$WORKDIR"
-cd "$WORKDIR"
-
-# 启动一次 Claude Code，让它创建对应的 projects 目录
-echo "exit" | claude || true
+export WORKDIR="$HOME/Documents/Work"  # 改成你的
+mkdir -p "$WORKDIR" && cd "$WORKDIR"
+echo "exit" | claude || true           # 让它初始化项目目录
 cd -
 
-# 找到对应的 memory 目录
-# 路径转换规则：所有 / 替换成 -
+# 定位 memory 目录（Claude Code 把路径转成 hash）
 export PROJECT_HASH=$(echo "$WORKDIR" | sed 's|/|-|g')
 export MEM_DIR="$HOME/.claude/projects/$PROJECT_HASH/memory"
 mkdir -p "$MEM_DIR"
-echo "Memory dir: $MEM_DIR"
-```
 
-**第二步：拷模板进去**：
-
-```bash
+# 拷模板 + 替换路径
+cd ~/Projects/obsidianallmylife
 cp memory-templates/*.md "$MEM_DIR/"
-ls "$MEM_DIR"
+sed -i.bak "s|<VAULT_ROOT>|$VAULT|g" "$MEM_DIR"/{project_vault_structure,reference_obsidian_paths}.md
+rm "$MEM_DIR"/*.bak
+
+ls "$MEM_DIR"   # 应有 6 个 .md 文件
 ```
 
-你会看到 6 个文件：MEMORY.md 索引 + 5 个 memory 条目。
+**必须手动编辑一个**：打开 `$MEM_DIR/project_active_focus.md`，填你这个月在忙什么（2-3 个领域 + 正在做的项目）。
 
-**第三步：按你自己填空**：
-
-打开每个文件，按模板里的占位符填你的信息。重点填这两个：
-
-- `$MEM_DIR/project_vault_structure.md`：把 `<VAULT_ROOT>` 替换成你的 vault 路径
-  ```bash
-  sed -i.bak "s|<VAULT_ROOT>|$VAULT|g" "$MEM_DIR/project_vault_structure.md"
-  sed -i.bak "s|<VAULT_ROOT>|$VAULT|g" "$MEM_DIR/reference_obsidian_paths.md"
-  rm "$MEM_DIR"/*.bak
-  ```
-- `$MEM_DIR/project_active_focus.md`：手动编辑，填你这个月在忙什么（2-3 个主业领域、正在进行的项目、本月关注）
+> 📖 Memory 四种类型详解、更新时机、consolidate → [docs/05-memory.md](docs/05-memory.md)
 
 ---
 
-### 4.10 Step 9：建 Knowledge Dashboard（3 分钟）
+### 4.7 Step 6：建 Knowledge Dashboard（3 分钟）
 
-在 vault 根目录建 `Knowledge Dashboard.md`，粘这个骨架：
+在 vault 根目录建 `Knowledge Dashboard.md`，粘以下骨架（5 个 Dataview 查询块）：
 
 ````markdown
 ---
 tags: [dashboard, MOC]
 ---
-
 # Knowledge Dashboard
 
 ## 本周 AI 产出
@@ -408,7 +294,7 @@ SORT date DESC
 ```dataview
 TABLE area AS "领域", date AS "日期"
 FROM "07-Knowledge"
-WHERE type = "wiki"
+WHERE (type = "wiki" OR type = "knowledge-card")
 SORT date DESC
 LIMIT 15
 ```
@@ -421,7 +307,7 @@ WHERE date >= date(today) - dur(7 days)
 SORT date DESC
 ```
 
-## 孤岛笔记清单
+## 孤岛笔记
 ```dataview
 LIST
 FROM "02-Areas" OR "07-Knowledge"
@@ -429,33 +315,27 @@ WHERE length(file.outlinks) = 0
 LIMIT 10
 ```
 
-## 进行中的项目
-```dataview
-TABLE status AS "状态", due AS "截止"
-FROM "01-Projects"
-WHERE status = "active"
-SORT due ASC
-```
-
 ## AI 周报索引
 ![[99-System/AI-Reports/_index]]
 ````
 
-在 Obsidian 里打开，切到 **Preview 模式**（Cmd/Ctrl + E）。你应该看到几个空表格——因为还没开始用——这就对了。
+Obsidian 打开 → **Preview 模式**（Cmd/Ctrl+E）→ 看到空表格 = 正常。
+
+> 📖 完整 Dashboard 设计（含项目管线、SECI 状态、来源复盘）→ [docs/02-vault-structure.md § Knowledge Dashboard](docs/02-vault-structure.md)
 
 ---
 
-### 4.11 ✅ 搭建验证清单
+### 4.8 ✅ 搭建验证清单
 
 逐项核对，所有勾选才算搭完：
 
-- [ ] `ls "$VAULT"` 显示 14 个分区目录
-- [ ] `ls "$VAULT/50-Templates/"` 有 4 个模板
-- [ ] `ls ~/.claude/skills/ | grep obsidian` 显示至少 3 个 skill
-- [ ] `grep -l "<VAULT_ROOT>" ~/.claude/skills/obsidian-*/SKILL.md` 返回空（占位符都替换了）
-- [ ] `ls "$MEM_DIR"` 显示 6 个 memory 文件
-- [ ] Obsidian 里打开 `Knowledge Dashboard.md`，Preview 模式无红色错误
-- [ ] Obsidian 里新建笔记，有 Templater 菜单
+- [ ] `ls "$VAULT"` → 14 个分区目录
+- [ ] `ls "$VAULT/50-Templates/"` → 4 个 tpl-*.md
+- [ ] `ls ~/.claude/skills/ | grep obsidian` → 至少 3 个 skill
+- [ ] `grep -l "<VAULT_ROOT>" ~/.claude/skills/obsidian-*/SKILL.md` → 空（占位符都替换了）
+- [ ] `ls "$MEM_DIR"` → 6 个 memory .md 文件
+- [ ] Obsidian 里 `Knowledge Dashboard.md` Preview 模式无红色错误
+- [ ] Obsidian 新建笔记有 Templater 菜单
 
 全勾 → 环境就位，进入首次使用。
 
@@ -555,6 +435,8 @@ tags: [auto-digest, resource]
 
 ## 6. 日常怎么用
 
+> 📖 完整版含陷阱提醒、最小配置、重构信号 → [docs/07-daily-usage.md](docs/07-daily-usage.md)
+
 ### 6.1 每天（10 分钟）
 
 - **早上 1 分钟**：Obsidian 新建 `90-Daily/YYYY-MM-DD.md`，写今日聚焦 1-3 条
@@ -632,7 +514,7 @@ tags: [auto-digest, resource]
 
 **"iCloud 同步冲突"** → Obsidian 会生成 `conflict-*.md` 文件，手动合并；长期只在一台机器跑 Pipeline
 
-更多专题排障见 [docs/08-troubleshooting.md](docs/08-troubleshooting.md)。
+> 📖 按症状索引的完整排障（含 iCloud 冲突、中文路径、性能、信任）→ [docs/08-troubleshooting.md](docs/08-troubleshooting.md)
 
 ---
 
