@@ -1,0 +1,18 @@
+flowchart TB
+    subgraph AI["🤖 AI's job"]
+        C["<b>Combination</b><br/>explicit → explicit<br/>organize, summarize, classify"]
+    end
+    subgraph USER["👤 Your job"]
+        S["<b>Socialization</b><br/>tacit → tacit<br/>talk with people"]
+        E["<b>Externalization</b><br/>tacit → explicit<br/>write down intuition"]
+        I["<b>Internalization</b><br/>explicit → tacit<br/>apply rules in practice"]
+    end
+    S --> E
+    E --> C
+    C --> I
+    I --> S
+
+    classDef aiStyle fill:#e3f2fd,stroke:#1976d2,stroke-width:2px
+    classDef userStyle fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    class AI,C aiStyle
+    class USER,S,E,I userStyle

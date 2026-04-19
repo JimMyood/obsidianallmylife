@@ -60,15 +60,19 @@ for i, blk in enumerate(blocks, 1):
     print(f"wrote assets/diagram-{i}{suffix}.mmd ({len(blk)} chars)")
 PY
 
-# 渲染 mmd -> png（高分辨率），按语言匹配 mmd
-if [ "$LANG_DIR" = "zh" ]; then
-  MMD_GLOB='assets/diagram-[0-9]*.mmd'
-else
-  MMD_GLOB="assets/diagram-*.${LANG_DIR}.mmd"
-fi
-for f in $MMD_GLOB; do
+# 渲染 mmd -> png（高分辨率），按语言筛 mmd
+# zh: diagram-1.mmd, diagram-2.mmd ... (无语言后缀)
+# en: diagram-1.en.mmd, diagram-2.en.mmd ...
+for f in assets/diagram-*.mmd; do
   [ -e "$f" ] || continue
   base=$(basename "$f" .mmd)
+  if [ "$LANG_DIR" = "zh" ]; then
+    # zh 只要"裸"文件名（不含 .en/.fr 等语言后缀）
+    if echo "$base" | grep -qE '\.[a-z]{2}$'; then continue; fi
+  else
+    # en 只要带 .en 后缀的
+    if ! echo "$base" | grep -qE "\.${LANG_DIR}$"; then continue; fi
+  fi
   echo "rendering $base..."
   npx --yes -p @mermaid-js/mermaid-cli mmdc \
     -i "$f" \
