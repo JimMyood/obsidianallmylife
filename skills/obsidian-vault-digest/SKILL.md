@@ -50,7 +50,7 @@ description: Consumes raw clippings from the Obsidian vault's three inbox pools 
 
 路径：`03-Resources/_auto-digests/YYYY-MM/[agent]-{slug}.md`
 - `YYYY-MM` 按当前月份
-- `{slug}` 从原文标题提取，限 30 字中文 / 50 字英文
+- `{slug}` 从原文标题提取，**默认中文**（专有名词如 Claude / Obsidian / Karpathy 保留英文），限 30 字
 - 如文件已存在，附加 `-2` / `-3`
 
 Frontmatter 必填：
