@@ -36,8 +36,8 @@ ls ~/.claude/projects/
 # 假设结果有一个叫 -Users-you-Documents-Work 的
 export MEM=~/.claude/projects/-Users-you-Documents-Work/memory
 
-# 拷贝模板
-cp memory-templates/*.md "$MEM/"
+# 拷贝模板（在仓库根目录运行）
+cp zh/memory-templates/*.md "$MEM/"
 
 # 打开 MEMORY.md 按你的情况改
 open "$MEM/MEMORY.md"  # macOS

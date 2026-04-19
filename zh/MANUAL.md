@@ -222,9 +222,9 @@ git clone https://github.com/YOUR_GITHUB_USER/obsidianallmylife.git
 cd obsidianallmylife
 
 # 拷 4 个模板到 vault
-cp templates/*.md "$VAULT/50-Templates/"
+cp zh/templates/*.md "$VAULT/50-Templates/"
 
-# 装 3 个 skill + 替换路径占位符
+# 装 3 个 skill + 替换路径占位符（skills/ 是中英共享，在仓库根目录）
 mkdir -p ~/.claude/skills
 for s in obsidian-vault-diagnose obsidian-vault-digest obsidian-skill-harvest; do
   cp -R "skills/$s" ~/.claude/skills/
@@ -259,7 +259,7 @@ mkdir -p "$MEM_DIR"
 
 # 拷模板 + 替换路径
 cd ~/Projects/obsidianallmylife
-cp memory-templates/*.md "$MEM_DIR/"
+cp zh/memory-templates/*.md "$MEM_DIR/"
 sed -i.bak "s|<VAULT_ROOT>|$VAULT|g" "$MEM_DIR"/{project_vault_structure,reference_obsidian_paths}.md
 rm "$MEM_DIR"/*.bak
 
@@ -597,9 +597,9 @@ mkdir -p "$(dirname "$REPO")"
 cd "$REPO"
 
 # === 3. 拷模板 ===
-cp templates/*.md "$VAULT/50-Templates/"
+cp zh/templates/*.md "$VAULT/50-Templates/"
 
-# === 4. 装 skill + 替换路径 ===
+# === 4. 装 skill + 替换路径（skills/ 在仓库根目录，中英共享） ===
 mkdir -p ~/.claude/skills
 for s in obsidian-vault-diagnose obsidian-vault-digest obsidian-skill-harvest; do
   cp -R "skills/$s" ~/.claude/skills/
@@ -611,7 +611,7 @@ done
 export PROJECT_HASH=$(echo "$WORKDIR" | sed 's|/|-|g')
 export MEM_DIR="$HOME/.claude/projects/$PROJECT_HASH/memory"
 mkdir -p "$WORKDIR" "$MEM_DIR"
-cp memory-templates/*.md "$MEM_DIR/"
+cp zh/memory-templates/*.md "$MEM_DIR/"
 sed -i.bak "s|<VAULT_ROOT>|$VAULT|g" "$MEM_DIR"/{project_vault_structure,reference_obsidian_paths}.md
 rm "$MEM_DIR"/*.bak
 
